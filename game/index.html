@@ -160,9 +160,10 @@ function collectAt(x,y){
 function depthCleared(){
   burst(G.exit.x,G.exit.y,'#ffd977',60);
   if(G.depth>=2){G.state='won';sfx.win();
-    if(!G.best||G.time<G.best){G.best=G.time;localStorage.setItem('lantern-best',String(G.time))}
+    const newBest=!G.best||G.time<G.best;
+    if(newBest){G.best=G.time;localStorage.setItem('lantern-best',String(G.time))}
     showOverlay('🌅 You escaped the Vault!',
-      `<span class="big">Time ${fmtTime(G.time)} · ${G.steps} steps · 💎 ${G.gemsGot}/${G.gemsTotal} gems</span><br><br>The lantern gutters out in the dawn air. Below, the Wardens resume their rounds — and the vault, patient as ever, waits for the next thief with a light.`,
+      `<span class="big">Time ${fmtTime(G.time)} · ${G.steps} steps · 💎 ${G.gemsGot}/${G.gemsTotal} gems</span>`+(newBest?'<br><span class="big">★ A new best escape!</span>':'')+`<br><br>The lantern gutters out in the dawn air. Below, the Wardens resume their rounds — and the vault, patient as ever, waits for the next thief with a light.`,
       '↻ Run it again',()=>{hideOverlay();newRun((Math.random()*1e9)|0);G.state='play';updateHud();});}
   else{sfx.gate();startDepth(G.depth+1);say('The portal folds shut behind you. Deeper, then.');}
   updateHud();
@@ -346,6 +347,7 @@ addEventListener('keydown',e=>{
   if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();
   if(G.state==='title'&&(k==='enter'||k===' ')){hideOverlay();G.state='play';return}
   if(k==='p')togglePause();
+  if(k==='m'){G.sound=!G.sound;$('btnSound').textContent=G.sound?'🔊 Sound on':'🔇 Sound off';}
   if(k===' '&&G.state==='play'&&G.flare<=0){G.flare=2.6;G.time+=3;sfx.flare();
     for(let i=0;i<G.explored.length;i++)G.explored[i]=1;
     say('Lantern flare! The whole depth blooms into the map. (+3s)');}
